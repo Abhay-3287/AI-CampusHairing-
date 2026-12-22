@@ -9,6 +9,7 @@ import jobRoutes from './routes/job.routes.js';
 import scanRoutes from './routes/scan.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import interviewRoutes from './routes/interview.routes.js';
+import applicationRoutes from './routes/application.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -50,6 +51,7 @@ app.use('/api/jobs', jobRoutes);
 app.use('/api/scans', scanRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/interviews', interviewRoutes);
+app.use('/api/applications', applicationRoutes);
 
 app.use((err, req, res, next) => {
   if (res.headersSent) {
