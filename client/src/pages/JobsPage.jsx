@@ -39,20 +39,55 @@ export default function JobsPage() {
             const jobId = job._id || job.id;
             return (
               <article key={jobId} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <p className="text-sm font-medium text-indigo-600">{job.company}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-indigo-600">{job.company}</p>
+                  {job.jobType && (
+                    <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                      {job.jobType}
+                    </span>
+                  )}
+                </div>
                 <h2 className="mt-2 text-xl font-bold text-slate-950">{job.title}</h2>
+                {(job.location || job.salaryPackage || job.deadline) && (
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                    {job.location && <span>{job.location}</span>}
+                    {job.salaryPackage && <span>Package: <strong className="text-slate-700">{job.salaryPackage}</strong></span>}
+                    {job.deadline && (
+                      <span>
+                        Deadline: <strong className="text-slate-700">{new Date(job.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</strong>
+                      </span>
+                    )}
+                  </div>
+                )}
+                {job.eligibility && (
+                  <p className="mt-2 text-xs text-slate-600">
+                    <strong>Eligibility:</strong> {job.eligibility}
+                  </p>
+                )}
                 <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">{job.description}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {(job.requiredSkills || []).map((skill) => (
                     <span key={skill} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{skill}</span>
                   ))}
                 </div>
-                <Link
-                  to={`/resume-scanner?jobRoleId=${encodeURIComponent(jobId)}`}
-                  className="mt-6 inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-                >
-                  Scan Resume
-                </Link>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <Link
+                    to={`/resume-scanner?jobRoleId=${encodeURIComponent(jobId)}`}
+                    className="inline-flex flex-1 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                  >
+                    Scan Resume
+                  </Link>
+                  {job.applyUrl && (
+                    <a
+                      href={job.applyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Apply ↗
+                    </a>
+                  )}
+                </div>
               </article>
             );
           })}

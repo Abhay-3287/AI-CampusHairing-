@@ -75,8 +75,18 @@ export default function Navbar() {
 
           {user?.role === 'admin' && (
             <NavLink to="/admin" className={navLinkClass}>
-              Admin
+              Admin Dashboard
             </NavLink>
+          )}
+
+          {user && (
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+              user.role === 'admin'
+                ? 'bg-indigo-100 text-indigo-700'
+                : 'bg-slate-100 text-slate-600'
+            }`}>
+              {user.role === 'admin' ? 'Admin' : 'Student'}
+            </span>
           )}
 
           <button

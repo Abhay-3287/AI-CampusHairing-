@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import GoogleSignInButton from '../components/ui/GoogleSignInButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function LoginPage() {
-  const { login, loginWithGoogle } = useAuth();
+  const { user, loading, login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
@@ -44,6 +44,10 @@ export default function LoginPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (!loading && user) {
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/student'} replace />;
+  }
 
   return (
     <main className="mx-auto max-w-md px-4 py-12">

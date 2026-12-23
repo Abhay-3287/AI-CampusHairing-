@@ -13,12 +13,17 @@ export async function connectDB() {
 
   if (mongoUri) {
     try {
-      await mongoose.connect(mongoUri);
+      await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 8000, connectTimeoutMS: 8000 });
       console.log('MongoDB connected');
       return true;
     } catch (error) {
       console.error('MongoDB connection failed:', error.message);
-      throw new Error('Unable to connect to MongoDB. Check MONGO_URI and database network access.', { cause: error });
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('Unable to connect to MongoDB. Check MONGO_URI and database network access.', { cause: error });
+      }
+      console.warn(
+        'Falling back to local development MongoDB. To use MongoDB Atlas, whitelist your current IP in Atlas Network Access (https://www.mongodb.com/docs/atlas/security-whitelist/).',
+      );
     }
   }
 
@@ -77,3 +82,5 @@ export async function connectDB() {
     }
   }
 }
+
+

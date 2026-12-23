@@ -5,16 +5,25 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export async function getJobs(req, res, next) {
+async function queryJobs(req, res, next, { activeOnly }) {
   try {
-    const { page, limit, search, sortBy } = req.validatedQuery;
-    const filter = { isActive: true };
+    const { page, limit, search, sortBy, status } = req.validatedQuery;
+    const filter = {};
+
+    if (activeOnly) {
+      filter.isActive = true;
+    } else if (status === 'active') {
+      filter.isActive = true;
+    } else if (status === 'inactive') {
+      filter.isActive = false;
+    }
 
     if (search) {
       const pattern = new RegExp(escapeRegex(search), 'i');
       filter.$or = [
         { title: pattern },
         { company: pattern },
+        { location: pattern },
         { requiredSkills: pattern },
       ];
     }
@@ -41,6 +50,14 @@ export async function getJobs(req, res, next) {
   } catch (error) {
     next(error);
   }
+}
+
+export async function getJobs(req, res, next) {
+  return queryJobs(req, res, next, { activeOnly: true });
+}
+
+export async function getAdminJobs(req, res, next) {
+  return queryJobs(req, res, next, { activeOnly: false });
 }
 
 export async function createJob(req, res, next) {

@@ -1,4 +1,4 @@
-﻿
+
 import mongoose from 'mongoose';
 import Application from '../models/Application.js';
 
@@ -42,6 +42,19 @@ function getStudentId(req) {
 
 function isValidId(id) {
   return mongoose.isValidObjectId(id);
+}
+
+function isValidJobUrl(url) {
+  if (!url) return true;
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 // GET: Student applications and statistics
@@ -123,6 +136,10 @@ export async function createApplication(req, res, next) {
 
     if (appliedDate && Number.isNaN(Date.parse(appliedDate))) {
       return res.status(400).json({ message: 'Invalid application date' });
+    }
+
+    if (!isValidJobUrl(jobUrl)) {
+      return res.status(400).json({ message: 'Job posting URL must start with http:// or https://' });
     }
 
     if (req.file && !isValidPdf(req.file)) {
@@ -214,6 +231,10 @@ export async function updateApplication(req, res, next) {
       Number.isNaN(Date.parse(updates.appliedDate))
     ) {
       return res.status(400).json({ message: 'Invalid application date' });
+    }
+
+    if (updates.jobUrl !== undefined && !isValidJobUrl(updates.jobUrl)) {
+      return res.status(400).json({ message: 'Job posting URL must start with http:// or https://' });
     }
 
     if (updates.company) updates.company = updates.company.trim();

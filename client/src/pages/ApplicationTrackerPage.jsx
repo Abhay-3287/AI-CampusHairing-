@@ -1,4 +1,4 @@
-﻿
+
 import { useCallback, useEffect, useState } from 'react';
 import { applicationService } from '../services/applicationService.js';
 
@@ -38,7 +38,7 @@ const statusStyles = {
 };
 
 function formatDate(date) {
-  if (!date) return 'â€”';
+  if (!date) return '—';
 
   return new Date(date).toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -101,6 +101,7 @@ export default function ApplicationTrackerPage() {
   function openAddForm() {
     setEditingId(null);
     setForm({ ...emptyForm });
+    setResumeFile(null);
     setError('');
     setSuccess('');
     setShowForm(true);
@@ -108,6 +109,7 @@ export default function ApplicationTrackerPage() {
 
   function openEditForm(application) {
     setEditingId(application._id);
+    setResumeFile(null);
 
     setForm({
       company: application.company || '',
@@ -153,6 +155,7 @@ export default function ApplicationTrackerPage() {
       setShowForm(false);
       setEditingId(null);
       setForm({ ...emptyForm });
+      setResumeFile(null);
 
       await loadApplications();
     } catch (err) {
@@ -179,7 +182,7 @@ export default function ApplicationTrackerPage() {
 
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      setError('Unable to download resume. Please try again.');
+      setError(err.message || 'Unable to download resume. Please try again.');
     }
   }
 
@@ -201,9 +204,11 @@ export default function ApplicationTrackerPage() {
 
       setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     } catch (err) {
-      setError('Unable to preview resume. Please try again.');
+      setError(err.message || 'Unable to preview resume. Please try again.');
     }
-  }  async function handleDelete(id) {
+  }
+
+  async function handleDelete(id) {
     const confirmed = window.confirm(
       'Are you sure you want to delete this application?',
     );
@@ -307,6 +312,7 @@ export default function ApplicationTrackerPage() {
               onClick={() => {
                 setShowForm(false);
                 setEditingId(null);
+                setResumeFile(null);
                 setError('');
               }}
               className="rounded-md px-3 py-2 text-sm text-slate-500 hover:bg-slate-100"
@@ -504,6 +510,7 @@ export default function ApplicationTrackerPage() {
                 onClick={() => {
                   setShowForm(false);
                   setEditingId(null);
+                  setResumeFile(null);
                 }}
                 className="rounded-lg border border-slate-300 px-5 py-2.5 font-semibold text-slate-700 hover:bg-slate-100"
               >
@@ -550,7 +557,7 @@ export default function ApplicationTrackerPage() {
           </div>
         ) : applications.length === 0 ? (
           <div className="p-10 text-center">
-            <div className="mb-3 text-4xl">ðŸ“‹</div>
+            <div className="mb-3 text-4xl">{'\u{1F4CB}'}</div>
             <h3 className="font-semibold text-slate-800">
               No applications found
             </h3>
@@ -585,9 +592,9 @@ export default function ApplicationTrackerPage() {
                     </p>
 
                     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
-                      <span>ðŸ“ {application.location || 'Location not specified'}</span>
-                      <span>ðŸ’¼ {application.jobType}</span>
-                      <span>ðŸ“… {formatDate(application.appliedDate)}</span>
+                      <span>{'\u{1F4CD}'} {application.location || 'Location not specified'}</span>
+                      <span>{'\u{1F4BC}'} {application.jobType}</span>
+                      <span>{'\u{1F4C5}'} {formatDate(application.appliedDate)}</span>
                     </div>
 
                     {application.notes && (
@@ -596,33 +603,37 @@ export default function ApplicationTrackerPage() {
                       </p>
                     )}
 
-                    {application.resumeFileName && (
-        <button
-          type="button"
-          onClick={() => handlePreviewResume(application)}
-          className="mt-3 mr-4 inline-block text-sm font-semibold text-emerald-600 hover:underline"
-        >
-          View Resume PDF
-        </button>
-      )}
-      {application.resumeFileName && (
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadResume(application)}
-                        className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline"
-                      >
-                        Download Resume PDF
-                      </button>
-                    )}
-                    {application.jobUrl && (
-                      <a
-                        href={application.jobUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline"
-                      >
-                        View Job Posting â†—
-                      </a>
+                    {(application.resumeFileName || application.jobUrl) && (
+                      <div className="mt-3 flex flex-wrap items-center gap-4">
+                        {application.resumeFileName && (
+                          <button
+                            type="button"
+                            onClick={() => handlePreviewResume(application)}
+                            className="text-sm font-semibold text-emerald-600 hover:underline"
+                          >
+                            View Resume PDF
+                          </button>
+                        )}
+                        {application.resumeFileName && (
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadResume(application)}
+                            className="text-sm font-semibold text-indigo-600 hover:underline"
+                          >
+                            Download Resume PDF
+                          </button>
+                        )}
+                        {application.jobUrl && (
+                          <a
+                            href={application.jobUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-medium text-indigo-600 hover:underline"
+                          >
+                            View Job Posting ↗
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
 
@@ -665,6 +676,3 @@ export default function ApplicationTrackerPage() {
     </main>
   );
 }
-
-
-
